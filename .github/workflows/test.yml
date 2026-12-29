@@ -4,6 +4,9 @@ on:
     paths-ignore:
       - 'deploy/charts/**'
     branches: [ main ]
+  push:
+    # No path filter: Sonar analyses only the newest commit of main, so each push needs a run.
+    branches: [ main ]
 
 jobs:
   unit:
@@ -15,7 +18,13 @@ jobs:
           go-version-file: go.mod
           cache: true
       - run: make test
+      - name: Hand over the analysis inputs
+        uses: OmniTrustILM/.github/.github/actions/sonar-inputs@main
+        with:
+          paths: |
+            cover.out
   e2e:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
